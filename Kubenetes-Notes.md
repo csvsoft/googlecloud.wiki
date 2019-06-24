@@ -35,6 +35,105 @@ A Pod represents an application instance that is running in the kubernetes clust
 
 Pod templates are pod specifications which are included in other objects. Pod controllers will take the templates and create live pods.
 
+## Kubernetes Object
+### Name 
+### UID A Kubernetes systems-generated string to uniquely identify objects.
+
+### NameSpace 
+NameSpace provides a way of grouping kubernetes resources, which is being used to provide virtual k8s clusters.
+Initial Namespaces
+ * Default
+ * Kube-system
+ * kube-public
+
+*** Not all resources are in namespace, node, storage volume are not namespaced **
+View namespace
+```
+kubectl get namespaces
+``` 
+Set namespace for a request
+```
+kubectl --namespace=<yournamespace> run nginx --image=nginx
+# Set namespace permnantly for context
+kubectl config set-context <context> --namespace=<yournamespace>
+kubectl config view 
+## Check resources namespaced or not
+kubectl api-resources --namespaced=<true|false>
+```
+### Labels
+Labels are name value pairs that are attached to objects, they are used to specify identifying attributes that are meaningful to users.
+The motivation is that is enable users to map their own organizational structures onto system objects in a loosely coupled fashion, without requiring clients to store these mappings.
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: label-demo
+  labels:
+    environment: production
+    app: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.7.9
+    ports:
+    - containerPort: 80
+```
+
+### Label Selector
+Label selector is used to identify a set of objects, selector operator
+ * =
+ * !=
+ * in
+ * notin
+
+```yaml
+nodeSelector:
+ partition in (customerA, customerB),environment!=qa
+```
+```bash
+kubectl get pods -l environment=production,tier=frontend
+kubectl get pods -l 'environment in (production,qa)'
+```
+
+### Annotations
+Annotations is the metadata that could be attached to kubenetese objects.
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: annotations-demo
+  annotations:
+    imageregistry: "https://hub.docker.com/"
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.7.9
+    ports:
+    - containerPort: 80
+```
+
+### Field Selectors
+Field selectors let you select Kubernetes resources based on the value of one or more resource fields.
+
+Supported field selectors vary by K8S resource types.
+
+All resource types support the 
+ * metadata.name 
+ * metadata.namespace. 
+```bash
+kubectl get pods,deployments --fieldSelector 'metadata.name=redis, metadata.namespace!=default'
+```
+
+### Nodes
+A node is a worker machine in Kubernetes, it is a VM or physical machine, a node is not inherently created by Kube
+rnetes: it is created externally by cloud providers 
+Node status:
+ * Addresses: name, internalIP, externalIP
+ * Conditions
+ * Capacity and allocatable
+ * Info
+
+
 ## Create Cluster
 
 ## Commands
